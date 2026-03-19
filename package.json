@@ -1,0 +1,12 @@
+{
+  "name": "estudaai",
+  "version": "1.0.0",
+  "description": "Plataforma de estudos inteligente com IA",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

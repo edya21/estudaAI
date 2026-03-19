@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstudaAI 📚</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #7F77DD; --purple-dark: #534AB7; --purple-light: #EEEDFE; --purple-mid: #AFA9EC;
+    --green-bg: #EAF3DE; --green-text: #27500A; --green-border: #639922;
+    --amber-bg: #FAEEDA; --amber-text: #633806; --amber-border: #EF9F27;
+    --red-bg: #FCEBEB; --red-text: #501313; --red-border: #E24B4A;
+    --blue-bg: #EEEDFE; --blue-text: #3C3489; --blue-border: #AFA9EC;
+    --bg: #f8f7f4; --card: #ffffff; --border: #e2e0d8; --border2: #c8c6bc;
+    --text: #1a1a18; --text2: #5a5955; --text3: #9a9891;
+    --radius: 10px; --radius-lg: 14px;
+  }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 22px; font-weight: 800; }
+  .logo span { color: var(--purple); }
+  .logo-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .save-indicator { margin-left: auto; font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 5px; }
+  .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-border); }
+
+  .nav { background: var(--card); border-bottom: 1px solid var(--border); padding: 0 16px; display: flex; gap: 2px; overflow-x: auto; }
+  .nav-btn { padding: 12px 14px; font-size: 12px; font-weight: 700; border: none; background: transparent; cursor: pointer; border-bottom: 3px solid transparent; color: var(--text2); white-space: nowrap; font-family: inherit; transition: all .15s; }
+  .nav-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
+  .nav-btn:hover:not(.active) { color: var(--text); background: var(--bg); }
+
+  .page { display: none; padding: 20px; max-width: 860px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; margin-bottom: 16px; }
+  .tip  { background: var(--amber-bg); border: 1px solid var(--amber-border); border-radius: var(--radius); padding: 11px 14px; font-size: 12px; color: var(--amber-text); line-height: 1.6; margin-bottom: 16px; }
+  .info { background: var(--blue-bg);  border: 1px solid var(--blue-border);  border-radius: var(--radius); padding: 11px 14px; font-size: 12px; color: var(--blue-text);  line-height: 1.6; margin-bottom: 16px; }
+  .ok   { background: var(--green-bg); border: 1px solid var(--green-border); border-radius: var(--radius); padding: 11px 14px; font-size: 12px; color: var(--green-text); line-height: 1.6; margin-bottom: 16px; }
+  .err  { background: var(--red-bg);   border: 1px solid var(--red-border);   border-radius: var(--radius); padding: 11px 14px; font-size: 12px; color: var(--red-text);   line-height: 1.6; margin-bottom: 16px; }
+
+  .label { font-size: 11px; font-weight: 800; color: var(--text3); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 6px; }
+  .section { margin-bottom: 18px; }
+
+  input[type=text], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-family: inherit; font-size: 13px; background: var(--card); color: var(--text); transition: border-color .15s; outline: none; }
+  input[type=text]:focus, select:focus, textarea:focus { border-color: var(--purple); }
+  textarea { resize: vertical; min-height: 100px; line-height: 1.6; }
+
+  .btn { padding: 10px 20px; border-radius: var(--radius); font-size: 13px; font-weight: 700; cursor: pointer; border: none; transition: all .15s; font-family: inherit; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-primary { background: var(--purple); color: #fff; }
+  .btn-primary:hover { background: var(--purple-dark); }
+  .btn-primary:disabled { background: var(--border2); cursor: not-allowed; color: var(--text3); }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border2); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-danger { background: transparent; color: var(--red-text); border: 1px solid var(--red-border); }
+  .btn-danger:hover { background: var(--red-bg); }
+  .btn-sm { padding: 7px 13px; font-size: 12px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-ok { background: var(--green-bg); color: var(--green-text); }
+  .badge-purple { background: var(--purple-light); color: var(--purple-dark); }
+
+  .upload-zone { border: 2px dashed var(--border2); border-radius: var(--radius-lg); padding: 28px; text-align: center; cursor: pointer; transition: all .2s; background: var(--bg); }
+  .upload-zone:hover { border-color: var(--purple); background: var(--purple-light); }
+  .upload-icon { font-size: 38px; margin-bottom: 10px; }
+  .upload-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .upload-sub { font-size: 12px; color: var(--text3); }
+
+  .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; margin-top: 12px; }
+  .preview-thumb { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); aspect-ratio: 3/4; background: var(--bg); }
+  .preview-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .preview-thumb .rm-btn { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; background: rgba(0,0,0,.65); color: #fff; border: none; border-radius: 50%; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .preview-thumb .pg-label { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,.5); color: #fff; font-size: 10px; font-weight: 700; text-align: center; padding: 3px; }
+
+  .tab-row { display: flex; gap: 6px; margin-bottom: 14px; }
+  .tab-btn { padding: 7px 15px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; border: 1px solid var(--border2); background: transparent; font-family: inherit; color: var(--text2); transition: all .15s; }
+  .tab-btn.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+
+  .result-box { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; font-size: 13px; line-height: 1.8; color: var(--text); white-space: pre-wrap; max-height: 500px; overflow-y: auto; margin-top: 12px; }
+  .result-box.mono { font-family: 'Courier New', monospace; font-size: 12px; }
+
+  .quiz-q { font-size: 14px; font-weight: 700; margin-bottom: 12px; line-height: 1.5; }
+  .quiz-opt { display: block; width: 100%; text-align: left; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); cursor: pointer; font-size: 13px; font-family: inherit; color: var(--text); margin-bottom: 8px; transition: all .15s; }
+  .quiz-opt:hover:not(:disabled) { border-color: var(--purple); background: var(--purple-light); }
+  .quiz-opt.correct { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); font-weight: 700; }
+  .quiz-opt.wrong   { background: var(--red-bg);   border-color: var(--red-border);   color: var(--red-text); }
+  .quiz-opt:disabled { cursor: not-allowed; }
+  .explanation { background: var(--blue-bg); border: 1px solid var(--blue-border); border-radius: var(--radius); padding: 12px 14px; font-size: 13px; color: var(--blue-text); line-height: 1.6; margin-top: 10px; }
+
+  .loader { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--purple-mid); border-top-color: var(--purple); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .progress-bar { background: var(--border); border-radius: 4px; height: 6px; margin: 6px 0; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--purple); transition: width .4s; }
+  .score-big { font-size: 42px; font-weight: 800; color: var(--purple); text-align: center; }
+  .score-lbl { font-size: 13px; color: var(--text3); text-align: center; }
+
+  hr { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+  .flex { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .flex-end { justify-content: flex-end; }
+  .grow { flex: 1; min-width: 0; }
+
+  .saved-banner { background: var(--green-bg); border: 1px solid var(--green-border); border-radius: var(--radius); padding: 12px 16px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .saved-banner-text { font-size: 13px; color: var(--green-text); font-weight: 600; }
+  .saved-banner-sub  { font-size: 11px; color: var(--green-text); opacity: .8; }
+
+  @media (max-width: 600px) { .page { padding: 14px; } .nav-btn { padding: 10px 10px; font-size: 11px; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="logo">Estuda<span>AI</span> 📚</div>
+    <div class="logo-sub">Plataforma de estudos inteligente</div>
+  </div>
+  <div class="save-indicator">
+    <div class="save-dot"></div>
+    <span id="save-status">Dados salvos</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('material', this)">📸 Material</button>
+  <button class="nav-btn" onclick="showPage('roteiro', this)">📋 Roteiro</button>
+  <button class="nav-btn" onclick="showPage('resumo', this)">📝 Resumo</button>
+  <button class="nav-btn" onclick="showPage('mapa', this)">🗺️ Mapa Mental</button>
+  <button class="nav-btn" onclick="showPage('quiz', this)">🎯 Perguntas</button>
+  <button class="nav-btn" onclick="showPage('config', this)">⚙️ Config</button>
+</div>
+
+<!-- MATERIAL -->
+<div id="page-material" class="page active">
+  <div class="info">📸 Envie fotos das páginas do livro — a IA lê o texto automaticamente. Ou cole o texto diretamente. Tudo fica salvo!</div>
+  <div id="material-saved-banner"></div>
+
+  <div class="tab-row">
+    <button class="tab-btn active" onclick="showTab('tab-foto', this)">📸 Enviar fotos</button>
+    <button class="tab-btn" onclick="showTab('tab-texto', this)">✏️ Colar texto</button>
+  </div>
+
+  <div id="tab-foto">
+    <div class="upload-zone" onclick="document.getElementById('foto-input').click()">
+      <div class="upload-icon">📸</div>
+      <div class="upload-title">Clique para adicionar fotos do livro</div>
+      <div class="upload-sub">JPG, PNG · Pode selecionar várias páginas de uma vez</div>
+      <input type="file" id="foto-input" accept="image/*" multiple onchange="addFotos(event)" style="display:none">
+    </div>
+    <div id="preview-grid" class="preview-grid"></div>
+    <div id="fotos-actions" style="display:none; margin-top:14px;">
+      <div class="flex">
+        <button class="btn btn-primary" id="btn-extrair" onclick="extrairTexto()">✨ Extrair texto com IA</button>
+        <button class="btn btn-outline btn-sm" onclick="limparFotos()">🗑️ Limpar</button>
+      </div>
+      <div id="extracao-progress" style="margin-top:10px;"></div>
+    </div>
+    <div id="texto-extraido-wrap" style="display:none; margin-top:14px;">
+      <div class="label">Texto extraído (edite se necessário)</div>
+      <textarea id="texto-extraido" rows="8"></textarea>
+      <div class="flex flex-end" style="margin-top:10px;">
+        <button class="btn btn-primary" onclick="salvarTextoExtraido()">💾 Salvar material</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-texto" style="display:none;">
+    <div class="label">Cole o texto do material aqui</div>
+    <textarea id="material-text" placeholder="Cole aqui o conteúdo da matéria..." rows="12"></textarea>
+    <div class="flex flex-end" style="margin-top:10px;">
+      <button class="btn btn-primary" onclick="salvarTextoManual()">💾 Salvar material</button>
+    </div>
+  </div>
+  <hr>
+  <div id="material-status"></div>
+</div>
+
+<!-- ROTEIRO -->
+<div id="page-roteiro" class="page">
+  <div class="tip">📋 Digite os tópicos que a escola pediu. A IA vai seguir esse roteiro. Salvo automaticamente!</div>
+  <div class="section">
+    <div class="label">Matéria / Disciplina</div>
+    <input type="text" id="materia" placeholder="Ex: Ciências, História, Matemática...">
+  </div>
+  <div class="section">
+    <div class="label">Tópicos do roteiro (um por linha)</div>
+    <textarea id="roteiro-text" rows="10" placeholder="Ex:&#10;1. O que é o Sistema Solar&#10;2. Os planetas e suas características&#10;3. Movimentos da Terra"></textarea>
+  </div>
+  <div class="flex flex-end">
+    <button class="btn btn-primary" onclick="saveRoteiro()">💾 Salvar roteiro</button>
+  </div>
+  <div id="roteiro-saved" style="margin-top:10px;"></div>
+</div>
+
+<!-- RESUMO -->
+<div id="page-resumo" class="page">
+  <div class="tip">📝 A IA cria um resumo baseado <strong>somente</strong> no material carregado.</div>
+  <div id="resumo-warn"></div>
+  <div class="flex" style="margin-bottom:12px;">
+    <button class="btn btn-primary" id="btn-resumo" onclick="gerarResumo()">✨ Gerar Resumo</button>
+    <button class="btn btn-outline btn-sm" id="btn-resumo-copiar" style="display:none;" onclick="copiar('ultimoResumo')">📋 Copiar</button>
+  </div>
+  <div id="resumo-resultado"></div>
+</div>
+
+<!-- MAPA -->
+<div id="page-mapa" class="page">
+  <div class="tip">🗺️ Mapa mental em formato de árvore, baseado <strong>somente</strong> no conteúdo carregado.</div>
+  <div id="mapa-warn"></div>
+  <div class="flex" style="margin-bottom:12px;">
+    <button class="btn btn-primary" id="btn-mapa" onclick="gerarMapa()">🗺️ Gerar Mapa Mental</button>
+    <button class="btn btn-outline btn-sm" id="btn-mapa-copiar" style="display:none;" onclick="copiar('ultimoMapa')">📋 Copiar</button>
+  </div>
+  <div id="mapa-resultado"></div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="tip">🎯 Responda as perguntas. Se errar, recebe explicação do conteúdo!</div>
+  <div id="quiz-warn"></div>
+  <div class="card">
+    <div class="flex" style="gap:16px; flex-wrap:wrap; align-items:flex-end;">
+      <div>
+        <div class="label">Nº de perguntas</div>
+        <select id="num-perguntas">
+          <option value="3">3</option>
+          <option value="5" selected>5</option>
+          <option value="8">8</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+      <div>
+        <div class="label">Dificuldade</div>
+        <select id="dificuldade">
+          <option value="fácil">Fácil</option>
+          <option value="média" selected>Média</option>
+          <option value="difícil">Difícil</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" id="btn-quiz" onclick="gerarQuiz()">🎯 Gerar Perguntas</button>
+    </div>
+  </div>
+  <div id="quiz-area"></div>
+</div>
+
+<!-- CONFIG -->
+<div id="page-config" class="page">
+  <div class="info">ℹ️ O app está rodando no seu servidor Replit. A chave API fica guardada nos <strong>Secrets</strong> do Replit — nunca exposta no navegador.</div>
+  <div class="card">
+    <div style="font-size:14px; font-weight:700; margin-bottom:12px;">📊 Dados salvos localmente</div>
+    <div id="storage-info" style="font-size:13px; color:var(--text2); line-height:2;"></div>
+    <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-danger btn-sm" onclick="apagarMaterial()">🗑️ Apagar material</button>
+      <button class="btn btn-danger btn-sm" onclick="apagarTudo()">🗑️ Apagar tudo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let materialSalvo = '';
+let roteiroSalvo  = '';
+let materiaSalva  = '';
+let fotosCarregadas = [];
+let quizData = [], quizRespostas = [], quizRespondido = [];
+let ultimoResumo = '', ultimoMapa = '';
+
+window.addEventListener('load', () => {
+  materialSalvo = localStorage.getItem('eai_material') || '';
+  roteiroSalvo  = localStorage.getItem('eai_roteiro')  || '';
+  materiaSalva  = localStorage.getItem('eai_materia')  || '';
+  ultimoResumo  = localStorage.getItem('eai_resumo')   || '';
+  ultimoMapa    = localStorage.getItem('eai_mapa')     || '';
+
+  if (roteiroSalvo) { document.getElementById('roteiro-text').value = roteiroSalvo; document.getElementById('materia').value = materiaSalva; }
+  if (materialSalvo) { document.getElementById('material-text').value = materialSalvo; renderMaterialBanner(); }
+  if (ultimoResumo) { document.getElementById('resumo-resultado').innerHTML = `<div class="result-box">${ultimoResumo}</div>`; document.getElementById('btn-resumo-copiar').style.display = 'inline-flex'; }
+  if (ultimoMapa)   { document.getElementById('mapa-resultado').innerHTML   = `<div class="result-box mono">${ultimoMapa}</div>`;   document.getElementById('btn-mapa-copiar').style.display   = 'inline-flex'; }
+  updateStorageInfo();
+});
+
+function showPage(p, btn) {
+  document.querySelectorAll('.page').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(e => e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (p === 'config') updateStorageInfo();
+}
+
+function showTab(id, btn) {
+  ['tab-foto','tab-texto'].forEach(t => document.getElementById(t).style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
+
+// ── FOTOS ──────────────────────────────────────────────────────
+function addFotos(e) {
+  Array.from(e.target.files).forEach(f => {
+    if (!f.type.startsWith('image/')) return;
+    const r = new FileReader();
+    r.onload = ev => { fotosCarregadas.push({ name: f.name, data: ev.target.result }); renderPreviews(); };
+    r.readAsDataURL(f);
+  });
+  e.target.value = '';
+}
+
+function renderPreviews() {
+  const grid = document.getElementById('preview-grid');
+  const actions = document.getElementById('fotos-actions');
+  if (!fotosCarregadas.length) { grid.innerHTML = ''; actions.style.display = 'none'; return; }
+  actions.style.display = 'block';
+  grid.innerHTML = fotosCarregadas.map((f,i) => `
+    <div class="preview-thumb">
+      <img src="${f.data}">
+      <button class="rm-btn" onclick="removeFoto(${i})">✕</button>
+      <div class="pg-label">Pág. ${i+1}</div>
+    </div>`).join('');
+}
+
+function removeFoto(i) { fotosCarregadas.splice(i,1); renderPreviews(); }
+function limparFotos() {
+  fotosCarregadas = [];
+  renderPreviews();
+  document.getElementById('texto-extraido-wrap').style.display = 'none';
+  document.getElementById('extracao-progress').innerHTML = '';
+}
+
+async function extrairTexto() {
+  if (!fotosCarregadas.length) return;
+  const btn = document.getElementById('btn-extrair');
+  const prog = document.getElementById('extracao-progress');
+  btn.disabled = true;
+  let total = '';
+
+  for (let i = 0; i < fotosCarregadas.length; i++) {
+    btn.innerHTML = `<span class="loader"></span> Lendo pág. ${i+1}/${fotosCarregadas.length}...`;
+    prog.innerHTML = `<div class="progress-bar"><div class="progress-fill" style="width:${Math.round(i/fotosCarregadas.length*100)}%"></div></div><div style="font-size:11px;color:var(--text3);margin-top:4px;">Processando imagem ${i+1}...</div>`;
+    const base64    = fotosCarregadas[i].data.split(',')[1];
+    const mediaType = fotosCarregadas[i].data.split(';')[0].split(':')[1];
+    try {
+      const txt = await callClaude({
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+          { type: 'text', text: 'Transcreva todo o texto visível nesta imagem de livro/apostila. Mantenha estrutura original. Apenas o texto transcrito, sem comentários.' }
+        ]}]
+      });
+      if (txt) total += (total ? `\n\n--- Página ${i+2} ---\n\n` : '') + txt;
+    } catch(e) { total += `\n[Erro pág. ${i+1}: ${e.message}]`; }
+  }
+
+  prog.innerHTML = `<span class="badge badge-ok">✅ ${fotosCarregadas.length} página(s) extraída(s)!</span>`;
+  document.getElementById('texto-extraido').value = total;
+  document.getElementById('texto-extraido-wrap').style.display = 'block';
+  btn.disabled = false;
+  btn.innerHTML = '✨ Extrair texto com IA';
+}
+
+function salvarTextoExtraido() {
+  const txt = document.getElementById('texto-extraido').value.trim();
+  if (!txt) return;
+  salvarMaterial(txt);
+  document.getElementById('material-status').innerHTML = `<span class="badge badge-ok">✅ Salvo! (${txt.length} caracteres de ${fotosCarregadas.length} foto(s))</span>`;
+}
+
+function salvarTextoManual() {
+  const txt = document.getElementById('material-text').value.trim();
+  if (!txt) { alert('Cole o texto primeiro.'); return; }
+  salvarMaterial(txt);
+  document.getElementById('material-status').innerHTML = `<span class="badge badge-ok">✅ Material salvo! (${txt.length} caracteres)</span>`;
+}
+
+function salvarMaterial(txt) {
+  materialSalvo = txt;
+  localStorage.setItem('eai_material', txt);
+  renderMaterialBanner();
+  flash();
+}
+
+function renderMaterialBanner() {
+  const b = document.getElementById('material-saved-banner');
+  if (!materialSalvo) { b.innerHTML = ''; return; }
+  const palavras = materialSalvo.split(/\s+/).length;
+  b.innerHTML = `<div class="saved-banner">
+    <div>
+      <div class="saved-banner-text">📚 Material carregado e salvo!</div>
+      <div class="saved-banner-sub">${palavras.toLocaleString('pt-BR')} palavras · salvo no navegador</div>
+    </div>
+    <button class="btn btn-danger btn-sm" style="margin-left:auto;" onclick="apagarMaterial()">Apagar</button>
+  </div>`;
+}
+
+// ── ROTEIRO ────────────────────────────────────────────────────
+function saveRoteiro() {
+  roteiroSalvo = document.getElementById('roteiro-text').value.trim();
+  materiaSalva = document.getElementById('materia').value.trim();
+  if (!roteiroSalvo) { alert('Digite o roteiro primeiro.'); return; }
+  localStorage.setItem('eai_roteiro', roteiroSalvo);
+  localStorage.setItem('eai_materia', materiaSalva);
+  document.getElementById('roteiro-saved').innerHTML = '<span class="badge badge-ok">✅ Roteiro salvo!</span>';
+  flash();
+}
+
+// ── API ────────────────────────────────────────────────────────
+async function callClaude(body) {
+  const defaults = {
+    model: 'claude-sonnet-4-20250514',
+    system: 'Você é um tutor escolar dedicado. Responda SOMENTE com base no conteúdo fornecido. NÃO use informações externas. Linguagem clara e didática para estudante jovem.'
+  };
+  const resp = await fetch('/api/claude', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...defaults, ...body })
+  });
+  const data = await resp.json();
+  if (data.error) throw new Error(typeof data.error === 'string' ? data.error : data.error.message || JSON.stringify(data.error));
+  return data.content?.[0]?.text || '';
+}
+
+function buildCtx() {
+  let c = '';
+  if (materiaSalva) c += `Matéria: ${materiaSalva}\n`;
+  if (roteiroSalvo) c += `Roteiro da escola:\n${roteiroSalvo}\n\n`;
+  c += `Conteúdo do material:\n${materialSalvo}`;
+  return c;
+}
+
+function checkReady(warnId) {
+  const el = document.getElementById(warnId);
+  if (!materialSalvo) { el.innerHTML = '<div class="tip">⚠️ Nenhum material carregado. Vá em 📸 Material primeiro.</div>'; return false; }
+  el.innerHTML = '';
+  return true;
+}
+
+// ── RESUMO ─────────────────────────────────────────────────────
+async function gerarResumo() {
+  if (!checkReady('resumo-warn')) return;
+  const btn = document.getElementById('btn-resumo');
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> Gerando...';
+  document.getElementById('resumo-resultado').innerHTML = '';
+  document.getElementById('btn-resumo-copiar').style.display = 'none';
+  try {
+    const r = await callClaude({ max_tokens: 2000, messages: [{ role: 'user', content: `Crie um RESUMO ESCOLAR completo e organizado com títulos, subtítulos e pontos principais. Use somente o conteúdo abaixo:\n\n${buildCtx()}` }] });
+    ultimoResumo = r;
+    localStorage.setItem('eai_resumo', r);
+    document.getElementById('resumo-resultado').innerHTML = `<div class="result-box">${r}</div>`;
+    document.getElementById('btn-resumo-copiar').style.display = 'inline-flex';
+    flash();
+  } catch(e) { document.getElementById('resumo-resultado').innerHTML = `<div class="err">❌ Erro: ${e.message}</div>`; }
+  btn.disabled = false; btn.innerHTML = '✨ Gerar Resumo';
+}
+
+// ── MAPA ───────────────────────────────────────────────────────
+async function gerarMapa() {
+  if (!checkReady('mapa-warn')) return;
+  const btn = document.getElementById('btn-mapa');
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> Gerando...';
+  document.getElementById('mapa-resultado').innerHTML = '';
+  document.getElementById('btn-mapa-copiar').style.display = 'none';
+  try {
+    const r = await callClaude({ max_tokens: 1500, messages: [{ role: 'user', content: `Crie um MAPA MENTAL em formato de árvore de texto:\n[TEMA CENTRAL]\n├── Tópico\n│   ├── Subtópico\n│   └── Subtópico\netc.\nUse somente o conteúdo abaixo:\n\n${buildCtx()}` }] });
+    ultimoMapa = r;
+    localStorage.setItem('eai_mapa', r);
+    document.getElementById('mapa-resultado').innerHTML = `<div class="result-box mono">${r}</div>`;
+    document.getElementById('btn-mapa-copiar').style.display = 'inline-flex';
+    flash();
+  } catch(e) { document.getElementById('mapa-resultado').innerHTML = `<div class="err">❌ Erro: ${e.message}</div>`; }
+  btn.disabled = false; btn.innerHTML = '🗺️ Gerar Mapa Mental';
+}
+
+// ── QUIZ ───────────────────────────────────────────────────────
+async function gerarQuiz() {
+  if (!checkReady('quiz-warn')) return;
+  const num = document.getElementById('num-perguntas').value;
+  const dif = document.getElementById('dificuldade').value;
+  const btn = document.getElementById('btn-quiz');
+  btn.disabled = true; btn.innerHTML = '<span class="loader"></span> Gerando...';
+  document.getElementById('quiz-area').innerHTML = '';
+  try {
+    const r = await callClaude({ max_tokens: 2000, messages: [{ role: 'user', content: `Crie ${num} perguntas de múltipla escolha de dificuldade ${dif}. Responda APENAS em JSON válido, sem markdown:\n[{"pergunta":"...","opcoes":["A) ...","B) ...","C) ...","D) ..."],"correta":0,"explicacao":"..."}]\n"correta" = índice 0-3. Use somente o conteúdo abaixo:\n\n${buildCtx()}` }] });
+    let clean = r.replace(/```json\n?|\n?```/g,'').trim();
+    const start = clean.indexOf('[');
+    const end   = clean.lastIndexOf(']');
+    if (start === -1 || end === -1) throw new Error('JSON inválido retornado pela IA');
+    quizData = JSON.parse(clean.slice(start, end+1));
+    quizRespostas  = new Array(quizData.length).fill(null);
+    quizRespondido = new Array(quizData.length).fill(false);
+    renderQuiz();
+  } catch(e) { document.getElementById('quiz-area').innerHTML = `<div class="err">❌ Erro: ${e.message}. Tente novamente.</div>`; }
+  btn.disabled = false; btn.innerHTML = '🎯 Gerar Perguntas';
+}
+
+function renderQuiz() {
+  const resp = quizRespondido.filter(Boolean).length;
+  const cert = quizData.filter((q,i) => quizRespondido[i] && quizRespostas[i] === q.correta).length;
+  let html = '<div style="margin-top:16px;">';
+  if (resp > 0) {
+    const pct = Math.round(cert/resp*100);
+    html += `<div class="card" style="text-align:center;margin-bottom:20px;">
+      <div class="score-big">${pct>=80?'🎉':pct>=60?'👍':'📚'} ${cert}/${resp}</div>
+      <div class="score-lbl">${pct}% de acerto</div>
+      <div class="progress-bar" style="max-width:240px;margin:10px auto 0;"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }
+  quizData.forEach((q,qi) => {
+    html += `<div class="card"><div class="quiz-q">${qi+1}. ${q.pergunta}</div>`;
+    q.opcoes.forEach((op,oi) => {
+      let cls = 'quiz-opt', dis = '';
+      if (quizRespondido[qi]) {
+        dis = 'disabled';
+        if (oi === q.correta) cls += ' correct';
+        else if (oi === quizRespostas[qi]) cls += ' wrong';
+      }
+      html += `<button class="${cls}" ${dis} onclick="responder(${qi},${oi})">${op}</button>`;
+    });
+    if (quizRespondido[qi]) {
+      if (quizRespostas[qi] !== q.correta)
+        html += `<div class="explanation">💡 <strong>Explicação:</strong> ${q.explicacao}</div>`;
+      else
+        html += `<div style="font-size:12px;color:var(--green-text);margin-top:8px;font-weight:700;">✅ Correto!</div>`;
+    }
+    html += '</div>';
+  });
+  if (resp === quizData.length)
+    html += `<div style="text-align:center;margin:16px 0;"><button class="btn btn-outline" onclick="gerarQuiz()">🔄 Novas perguntas</button></div>`;
+  html += '</div>';
+  document.getElementById('quiz-area').innerHTML = html;
+}
+
+function responder(qi, oi) {
+  if (quizRespondido[qi]) return;
+  quizRespostas[qi] = oi; quizRespondido[qi] = true;
+  renderQuiz();
+}
+
+// ── UTILIDADES ─────────────────────────────────────────────────
+function copiar(varName) {
+  const txt = varName === 'ultimoResumo' ? ultimoResumo : ultimoMapa;
+  navigator.clipboard.writeText(txt).then(() => alert('Copiado!'));
+}
+
+function apagarMaterial() {
+  if (!confirm('Apagar o material salvo?')) return;
+  materialSalvo = ''; localStorage.removeItem('eai_material');
+  document.getElementById('material-text').value = '';
+  document.getElementById('texto-extraido').value = '';
+  document.getElementById('texto-extraido-wrap').style.display = 'none';
+  renderMaterialBanner(); flash();
+}
+
+function apagarTudo() {
+  if (!confirm('Apagar TODOS os dados salvos?')) return;
+  ['eai_material','eai_roteiro','eai_materia','eai_resumo','eai_mapa'].forEach(k => localStorage.removeItem(k));
+  location.reload();
+}
+
+function updateStorageInfo() {
+  document.getElementById('storage-info').innerHTML = [
+    ['Material', materialSalvo ? `✅ ${materialSalvo.split(/\s+/).length.toLocaleString('pt-BR')} palavras` : '❌ Nenhum'],
+    ['Roteiro',  roteiroSalvo  ? `✅ ${roteiroSalvo.split('\n').length} tópicos` : '❌ Nenhum'],
+    ['Resumo',   ultimoResumo  ? '✅ Salvo' : '❌ Nenhum'],
+    ['Mapa mental', ultimoMapa ? '✅ Salvo' : '❌ Nenhum'],
+  ].map(([k,v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('');
+}
+
+function flash() {
+  const el = document.getElementById('save-status');
+  el.textContent = 'Salvo!'; el.style.color = '#639922';
+  setTimeout(() => { el.textContent = 'Dados salvos'; el.style.color = ''; updateStorageInfo(); }, 2000);
+}
+</script>
+</body>
+</html>
